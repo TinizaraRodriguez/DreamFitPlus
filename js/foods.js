@@ -116,7 +116,7 @@ function renderFoodPanel() {
     el.innerHTML = `<p class="text-[11px] font-semibold text-slate-500">Calcula con alimentos <span class="font-normal">(buscar o foto del envase)</span></p>
         <div class="flex gap-2"><input type="search" id="food-search" value="${escapeHtml(foodUI.q)}" oninput="onFoodSearch(this.value)" placeholder="Ej: queso en lonchas, yogur…" autocomplete="off" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">${barBtn}${scanBtn}</div>
         <input type="file" id="food-photo" accept="image/*" capture="environment" class="hidden" onchange="onFoodPhoto(this)">
-        ${foodUI.busy ? '<p role="status" class="text-[11px] text-emerald-700"><i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>Leyendo el envase…</p>' : ''}
+        ${foodUI.busy ? `<p role="status" class="text-[11px] text-emerald-700"><i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>${foodUI.busyTxt || 'Leyendo el envase…'}</p>` : ''}
         ${foodUI.msg ? `<p role="alert" class="text-[11px] text-amber-700 bg-amber-50 rounded-lg p-2">${escapeHtml(foodUI.msg)}</p>` : ''}
         <div id="food-results" class="space-y-1"></div>
         ${sel ? `<div class="bg-slate-50 rounded-xl p-2.5 space-y-2"><div class="flex items-center gap-2"><p class="flex-1 min-w-0 text-xs font-bold text-slate-800 truncate">${escapeHtml(sel.name)}${sel.brand ? ' · ' + escapeHtml(sel.brand) : ''}</p>${foodBadge(sel)}</div>

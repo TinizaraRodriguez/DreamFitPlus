@@ -87,22 +87,24 @@ async function lookupBarcode(code) { // → { food, from } | null
         try { const { data } = await SupabaseBackend.client.from('foods').select('*').eq('barcode', code).limit(1); if (data && data[0]) return { food: rowToFood(data[0]), from: 'shared' }; } catch (e) { /* sin conexión */ }
     }
     try {
-        const r = await fetch(OFF_URL(code)); if (!r.ok) return null;
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000); let r; try { r = await fetch(OFF_URL(code), { signal: ac.signal }); } finally { clearTimeout(to); } if (!r.ok) return null;
         const j = await r.json(), f = j && j.status === 1 && j.product ? offToFood(code, j.product) : null;
         return f ? { food: f, from: 'off' } : null;
     } catch (e) { return null; }
 }
+function scrollFoodPanel() { const el = document.getElementById('food-panel'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function useBarcode(code) {
     code = String(code || '').replace(/\D/g, '');
     if (code.length < 8 || code.length > 14) { foodUI.msg = 'El código de barras tiene entre 8 y 14 números.'; renderFoodPanel(); return; }
-    foodUI.busy = true; foodUI.msg = ''; renderFoodPanel();
-    const r = await lookupBarcode(code); foodUI.busy = false;
-    if (!r) { foodUI.msg = `No tengo el código ${code}.` + (foodScanOn() ? ' Haz una foto del envase y lo añadimos.' : ' Puedes añadirlo a mano.'); renderFoodPanel(); return; }
+    foodUI.busy = true; foodUI.busyTxt = 'Buscando el código ' + code + '…'; foodUI.msg = ''; renderFoodPanel(); scrollFoodPanel();
+    let r = null; try { r = await lookupBarcode(code); } catch (e) { r = null; }
+    foodUI.busy = false; foodUI.busyTxt = '';
+    if (!r) { foodUI.msg = `No tengo el código ${code}.` + (foodScanOn() ? ' Haz una foto del envase y lo añadimos.' : ' Puedes añadirlo a mano.'); renderFoodPanel(); scrollFoodPanel(); return; }
     if (r.from === 'off') { // viene de Open Food Facts: se revisa y se guarda en el catálogo compartido
         foodUI.edit = { fromPhoto: true, from: 'off', err: '', f: { name: r.food.name, brand: r.food.brand, barcode: code, k: r.food.k, p: r.food.p, c: r.food.c, f: r.food.f, sugar: r.food.sugar, fiber: r.food.fiber, salt: r.food.salt, un: r.food.un, ug: r.food.ug || '', ing: r.food.ing } };
-        renderFoodPanel(); return;
+        renderFoodPanel(); scrollFoodPanel(); return;
     }
-    cacheFood(r.food); foodUI.sel = r.food; foodUI.qty = ''; foodUI.msg = ''; renderFoodPanel();
+    cacheFood(r.food); foodUI.sel = r.food; foodUI.qty = ''; foodUI.msg = ''; renderFoodPanel(); scrollFoodPanel();
     const q = document.getElementById('food-qty'); if (q) q.focus();
 }
 
