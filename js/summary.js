@@ -104,8 +104,9 @@ function renderWeekSummary() {
             <p class="text-[10px] text-slate-500">${s.due ? `${pct} % del plan cumplido hasta ahora` : 'Todavía no hay entrenos que contar'}</p></div>
         <div class="grid grid-cols-2 gap-2">${tiles}</div>
         ${extras.length ? `<p class="text-[11px] text-slate-600">${extras.join(' · ')}</p>` : ''}
-        ${weekNotes(s).map(t => `<p class="text-[11px] text-slate-700 bg-slate-50 rounded-lg p-2">${t}</p>`).join('')}
-        <p class="text-xs font-semibold text-emerald-800 bg-emerald-50 rounded-xl p-3">${weekPhrase(s)}</p>`;
+        ${typeof insightsHtml === 'function' ? insightsHtml(start) : weekNotes(s).map(t => `<p class="text-[11px] text-slate-700 bg-slate-50 rounded-lg p-2">${t}</p>`).join('')}
+        <p class="text-xs font-semibold text-emerald-800 bg-emerald-50 rounded-xl p-3">${weekPhrase(s)}</p>
+        ${typeof shareButton === 'function' ? shareButton('week', start) : ''}`;
 }
 
 // ---------- Ajuste automático del plan ----------

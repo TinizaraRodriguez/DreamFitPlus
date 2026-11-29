@@ -27,6 +27,7 @@ function renderTodayLive() { // lo que cambia al escribir / beber agua
     renderTodaySummary(); renderWaterMsg(); renderWeekCard(); renderMealsList(); renderNutDay();
 }
 function renderTodayHeader() {
+    if (typeof renderInstallBanner === 'function') renderInstallBanner();
     const h = new Date().getHours(), d = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
     const nm = ((typeof Auth !== 'undefined' && Auth.user && Auth.user.name) || '').split(' ')[0];
     document.getElementById('today-greeting').innerText = (h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + (nm ? ', ' + nm : '');

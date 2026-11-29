@@ -23,6 +23,8 @@ Views.addTab({
     </div>
 </div>
 
+<div id="install-card" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3"></div>
+
 <div id="privacy-card" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3"></div>
 `
 });

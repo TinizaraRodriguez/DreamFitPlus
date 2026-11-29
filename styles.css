@@ -92,3 +92,9 @@ html.dark svg rect[fill="#a7f3d0"] { fill: rgba(16,185,129,.35); }
 .df-fig .p { animation: df-pulse 2.4s ease-in-out infinite; }
 .df-fig .s { animation: df-sec 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .df-fig svg, .df-fig .p, .df-fig .s { animation: none; } }
+
+/* iPhone: con letra menor de 16 px, Safari hace zoom al tocar un campo de texto y la pantalla "salta" */
+@supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
+html { -webkit-text-size-adjust: 100%; }

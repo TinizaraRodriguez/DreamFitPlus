@@ -128,14 +128,30 @@ function lastTimeCard(m) {
     const when = st.last.date === getTodayKey() ? 'hoy' : st.last.date;
     return `<div class="flex items-center justify-between gap-3 bg-slate-50 rounded-xl p-2.5"><div class="text-[11px] text-slate-600 space-y-0.5"><p>Última vez (${when}): <b class="text-slate-900">${fmtW(st.last.weight)} kg${reps ? ' · ' + reps + ' rep' : ''}</b></p><p>🏆 Tu récord: <b class="text-slate-900">${fmtW(st.best.weight)} kg</b>${st.n > 1 ? ' · ' + st.n + ' sesiones' : ''}</p></div>${sparkline(st.pts)}</div>`;
 }
+// Progresión de pesos (doble progresión): primero llegas al máximo de repeticiones en todas las series y SOLO entonces subes peso.
+// Además detecta estancamiento (3 sesiones sin subir → descarga del 10 %), dos fallos seguidos y regreso tras un parón.
+const roundHalf = n => Math.round(n * 2) / 2;
+const progStep = (w, place) => w < 10 ? 1 : place === 'home' ? 2 : 2.5;
+const daysBetween = (a, b) => Math.round((dateFromKey(b) - dateFromKey(a)) / 864e5);
 function suggestWeight(m) {
-    const last = (getStrength()[m.name] || [])[0];
-    const step = eff().place === 'home' ? 2 : 2.5;
+    const hist = getStrength()[m.name] || [], last = hist[0], place = eff().place;
     if (!last) return { w: getLearnedWeights()[m.name] || m.defaultWeight, why: 'Peso inicial recomendado' + (bodyFactor() !== 1 ? ', ajustado a tu peso y sexo.' : '.') };
-    if (last.result === 'yes') return { w: last.weight + step, why: `Completaste todo con ${last.weight} kg: sube ${step} kg.` };
-    if (last.result === 'no') return { w: Math.max(step, last.weight - step), why: `Costó con ${last.weight} kg: baja ${step} kg.` };
-    return { w: last.weight, why: `Casi con ${last.weight} kg: repite para consolidar.` };
+    const { min, max } = wkRange(getScheme().reps), planned = getScheme().sets, step = progStep(last.weight, place);
+    const fmt = n => String(n).replace('.', ',');
+    const gap = daysBetween(last.date, getTodayKey());
+    if (gap >= 21) { const w = Math.max(step, roundHalf(last.weight * (gap >= 56 ? 0.8 : 0.9))); return { w, kind: 'return', why: `Llevas ${Math.round(gap / 7)} semanas sin este ejercicio: retoma con ${fmt(w)} kg (un poco menos que tu ${fmt(last.weight)}) y vuelve a subir.` }; }
+    const sets = Array.isArray(last.sets) && last.sets.length ? last.sets : null;
+    const top = sets ? sets.length >= planned && sets.every(x => x.reps >= max) : last.result === 'yes';
+    const low = sets ? sets.filter(x => x.reps < min).length : 0;
+    const same = hist.slice(0, 3), stalled = same.length === 3 && same.every(e => e.weight === last.weight && e.result !== 'yes');
+    const failedTwice = hist.length >= 2 && hist[0].result === 'no' && hist[1].result === 'no' && hist[1].weight >= last.weight;
+    if (stalled || failedTwice) { const w = Math.max(step, roundHalf(last.weight * 0.9)); return { w, kind: 'deload', why: stalled ? `Llevas 3 sesiones sin subir con ${fmt(last.weight)} kg. Descarga: ${fmt(w)} kg (−10 %), cuida la técnica y vuelve a subir.` : `Dos sesiones seguidas costando con ${fmt(last.weight)} kg. Descarga a ${fmt(w)} kg y recupera.` }; }
+    if (top) return { w: last.weight + step, kind: 'up', why: `Llegaste a ${max} repeticiones en todas las series con ${fmt(last.weight)} kg: sube ${fmt(step)} kg.` };
+    if (last.result === 'no' || low >= 2) return { w: Math.max(step, last.weight - step), kind: 'down', why: `Costó con ${fmt(last.weight)} kg: baja ${fmt(step)} kg.` };
+    return { w: last.weight, kind: 'hold', why: `Con ${fmt(last.weight)} kg te faltó poco: repite e intenta llegar a ${max} repeticiones en todas las series para subir.` };
 }
+// Serie de calentamiento opcional para pesos moderados o altos (no se guarda)
+const warmupHint = w => w >= 15 ? `🔥 Calentamiento opcional: 1 serie ligera con ${String(roundHalf(w * 0.5)).replace('.', ',')} kg × 10 antes de la primera.` : '';
 function strengthPanel() {
     const machines = getDayMachines(getTodayName());
     const hist = getStrength(), today = getTodayKey();

@@ -5,6 +5,8 @@ Views.addTab({
     icon: 'fa-house',
     nav: true,   // false = no aparece en la barra inferior
     html: `
+<div id="install-banner"></div>
+
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
     <div class="flex justify-between items-start">
         <div>

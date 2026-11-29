@@ -61,7 +61,7 @@ const BADGES = [
     { id: 'l150', e: '🦾', n: 'Máquina', d: '150 ejercicios de fuerza registrados', k: 'lifts', t: 150 },
     { id: 'km10', e: '🏃', n: 'Primeros 10 km', d: 'Suma 10 km corriendo', k: 'km', t: 10, u: 'km' },
     { id: 'km50', e: '🏅', n: '50 km', d: 'Suma 50 km corriendo', k: 'km', t: 50, u: 'km' },
-    { id: 'wt1', e: '⚖️', n: 'Primer registro', d: 'Apunta tu peso', k: 'weights', t: 2, label: 'Apunta 2 pesos' },
+    { id: 'wt1', e: '⚖️', n: 'Primer registro', d: 'Apunta tu peso 2 veces para ver tu evolución', k: 'weights', t: 2 },
     { id: 'wt10', e: '🧭', n: 'Seguimiento', d: 'Apunta tu peso 10 veces', k: 'weights', t: 10 },
     { id: 'g1', e: '🎯', n: '1 kg hacia tu meta', d: 'Avanza 1 kg hacia tu objetivo', k: 'goalKg', t: 1, u: 'kg' },
     { id: 'g3', e: '🚀', n: '3 kg hacia tu meta', d: 'Avanza 3 kg hacia tu objetivo', k: 'goalKg', t: 3, u: 'kg' },
@@ -71,6 +71,7 @@ const BADGES = [
     { id: 'r5', e: '🍳', n: 'Cocinillas', d: 'Guarda 5 recetas', k: 'recipes', t: 5 },
     { id: 'f1', e: '📷', n: 'Cazador de etiquetas', d: 'Añade un alimento del envase', k: 'foods', t: 1 }
 ];
+const BADGE_GROUPS = [['🔥 Constancia', ['sessions', 'best', 'weeks']], ['💪 Fuerza y carrera', ['lifts', 'km']], ['⚖️ Peso y objetivo', ['weights', 'goalKg']], ['🥗 Alimentación', ['nutStreak', 'nutDays', 'waterDays', 'recipes', 'foods']]];
 const getBadges = () => { const b = safeParse('dreamfit_badges', null); return b && typeof b === 'object' && !Array.isArray(b) ? b : null; };
 const badgeVal = (b, st) => Math.min(b.t, Math.round((st[b.k] || 0) * 10) / 10);
 function checkBadges() { // desbloquea los nuevos y avisa una sola vez (la primera vez que se calcula, se anotan en silencio los ya conseguidos)
@@ -92,8 +93,9 @@ function renderBadges() {
     };
     const next = locked.slice(0, 3);
     el.innerHTML = `<div class="flex justify-between items-center gap-2"><h2 class="font-bold text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-medal text-amber-500" aria-hidden="true"></i> Rachas y logros</h2><span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-full whitespace-nowrap">${unlocked.length}/${BADGES.length}</span></div>
+        ${typeof shareButton === 'function' ? shareButton('streak') : ''}
         <div class="grid grid-cols-3 gap-2">${tile('🔥 ' + calcStreak(), 'racha actual')}${tile(st.best, 'mejor racha')}${tile(st.weeks, 'semanas cumplidas')}</div>
         ${next.length ? `<div><p class="text-xs font-bold text-slate-700 mb-1.5">Tus próximos logros</p><div class="grid grid-cols-3 gap-2">${next.map(b => card(b, false)).join('')}</div></div>` : '<p class="text-xs text-emerald-700 font-semibold">¡Los tienes todos! 🎉</p>'}
-        <details class="text-xs"><summary class="cursor-pointer font-semibold text-slate-700">Ver todos los logros</summary><div class="grid grid-cols-3 gap-2 mt-2">${unlocked.map(b => card(b, true)).join('')}${locked.slice(3).map(b => card(b, false)).join('')}</div></details>
+        <div class="space-y-3"><p class="text-xs font-bold text-slate-700">Todos los logros que puedes conseguir</p>${BADGE_GROUPS.map(([title, ks]) => { const list = BADGES.filter(b => ks.includes(b.k)); return `<div><p class="text-[11px] font-semibold text-slate-500 mb-1.5">${title} · ${list.filter(b => got[b.id]).length}/${list.length}</p><div class="grid grid-cols-3 gap-2">${list.map(b => card(b, !!got[b.id])).join('')}</div></div>`; }).join('')}</div>
         <p class="text-[10px] text-slate-400">La racha no se rompe en tus días de descanso. Los logros se calculan con lo que ya registras en la app.</p>`;
 }

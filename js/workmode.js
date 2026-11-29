@@ -185,7 +185,7 @@ function renderWorkout(focus) {
             ${lastTimeCard(m)}
             ${isDone || sets.some(x => x.ok) ? '' : swapPanel(m)}
             <div class="bg-white border border-slate-100 rounded-2xl p-4 space-y-2.5"><h4 class="text-xs font-bold text-slate-900">Cómo se hace</h4>${typeof techniqueAnim === 'function' && m.role ? techniqueAnim(m.role, m.place || 'gym', m.muscles) : ''}${typeof exerciseFigure === 'function' ? exerciseFigure(m.muscles) : ''}<p class="text-xs text-slate-600">${escapeHtml(m.tech)}</p>${m.err ? `<p class="text-[11px] text-red-700 bg-red-50 p-2 rounded-lg">⚠️ Error típico: ${escapeHtml(m.err)}</p>` : ''}<a href="${escapeHtml(m.videoUrl)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 bg-emerald-50 text-emerald-700 font-bold text-xs py-2.5 rounded-xl"><i class="fa-solid fa-play" aria-hidden="true"></i> Ver vídeo del ejercicio</a>${m.moreUrl ? `<a href="${escapeHtml(m.moreUrl)}" target="_blank" rel="noopener" class="block text-center text-[11px] text-slate-500 underline">Ver más vídeos</a>` : ''}</div>
-            ${isDone ? '' : `<p class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg">💡 ${sug.why}</p>`}
+            ${isDone ? '' : `<p class="text-[11px] ${sug.kind === 'deload' || sug.kind === 'return' ? 'text-sky-800 bg-sky-50' : 'text-amber-700 bg-amber-50'} p-2 rounded-lg">${sug.kind === 'deload' || sug.kind === 'return' ? '🔄' : '💡'} ${sug.why}</p>${!anyOk ? (warmupHint(sug.w) ? `<p class="text-[11px] text-slate-500 px-1">${warmupHint(sug.w)}</p>` : '') : ''}`}
             <div class="space-y-2" role="group" aria-label="Series">${rows}</div>
             ${summary}`;
     }

@@ -46,6 +46,7 @@ function privacyHtml() {
             '<b>Supabase</b> (base de datos y autenticación): guarda tu cuenta y tus datos. Cada persona solo puede leer y modificar los suyos.',
             '<b>Cloudflare</b> (alojamiento de la web): recibe tu dirección IP y datos técnicos de la conexión al cargar la app.',
             '<b>Google</b>, solo si eliges «Continuar con Google» (acceso) o las opciones con IA (Gemini): recetas y lectura de fotos de envases (la foto se envía para leerla y no se conserva). Para la IA se envían únicamente los ingredientes, el momento de la comida, el sabor, lo que escribas en «alergias o restricciones» y un objetivo orientativo de calorías y proteína. <b>No se envía tu nombre ni tu email.</b> No escribas datos que te identifiquen en ese campo.',
+            '<b>Open Food Facts</b> (base de alimentos abierta), solo si escaneas un código de barras: se consulta ese código para obtener los datos nutricionales. La cámara se usa solo mientras el escáner está abierto y las imágenes no se guardan ni se envían.',
             '<b>Librerías externas</b> (jsDelivr, cdnjs y Google Fonts): al abrir la app tu navegador las descarga y esos servicios pueden ver tu IP.',
             'Si algún proveedor trata datos fuera del Espacio Económico Europeo, lo hace con las garantías del RGPD (por ejemplo, cláusulas contractuales tipo).'
         ])}

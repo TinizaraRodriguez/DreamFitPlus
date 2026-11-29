@@ -50,7 +50,8 @@ function parseQty(text, food) {
     return { grams, units: unit };
 }
 const foodMacros = (food, grams) => { const r = grams / 100; return { kcal: food.k * r, p: food.p * r, c: food.c * r, f: food.f * r }; };
-const qtyLabel = (food, q) => q.units ? `${String(f1(q.units)).replace('.', ',')} ${food.un}${q.units === 1 ? '' : (/[aeiou]$/i.test(food.un) ? 's' : 'es')}` : `${Math.round(q.grams)} g`;
+const unitPlural = u => /[aeiou]$/i.test(u) ? u + 's' : /ón$/i.test(u) ? u.slice(0, -2) + 'ones' : u + 'es';
+const qtyLabel = (food, q) => q.units ? `${String(f1(q.units)).replace('.', ',')} ${q.units === 1 ? food.un : unitPlural(food.un)}` : `${Math.round(q.grams)} g`;
 
 // ---- estado de la hoja ----
 let foodUI = { q: '', results: [], sel: null, qty: '', edit: null, busy: false, msg: '', draft: [], tok: 0, base: null };
@@ -74,7 +75,7 @@ function onFoodSearch(v) {
 function pickFood(i) { foodUI.sel = foodUI.results[i] || null; foodUI.qty = ''; renderFoodPanel(); const e = document.getElementById('food-qty'); if (e) e.focus(); }
 function onFoodQty(v) { foodUI.qty = v; const el = document.getElementById('food-preview'); if (el) el.innerHTML = foodPreviewHtml(); const b = document.getElementById('food-add-btn'); if (b) b.disabled = !parseQty(v, foodUI.sel); }
 function foodPreviewHtml() {
-    const f = foodUI.sel, q = f && parseQty(foodUI.qty, f); if (!q) return `<span class="text-slate-500">Escribe cuánto: «${f && f.ug ? '2 ' + f.un + 's' : '150 g'}» o «100 g».</span>`;
+    const f = foodUI.sel, q = f && parseQty(foodUI.qty, f); if (!q) return `<span class="text-slate-500">Escribe cuánto: «${f && f.ug ? '2 ' + unitPlural(f.un) : '150 g'}» o «100 g».</span>`;
     const m = foodMacros(f, q.grams); return `<b>${qtyLabel(f, q)}</b> ≈ ${Math.round(q.grams)} g · <b>${Math.round(m.kcal)} kcal</b> · ${fmt1(m.p)} g prot.`;
 }
 function addFoodToMeal() {
@@ -109,16 +110,17 @@ function renderFoodResults() {
 function renderFoodPanel() {
     const el = foodPanelEl(); if (!el) return;
     if (foodUI.edit) { el.innerHTML = foodEditorHtml(); return; }
+    const barBtn = `<button type="button" onclick="openBarcodeScanner()" aria-label="Escanear código de barras" class="shrink-0 w-10 rounded-xl bg-slate-800 text-white cursor-pointer hover:bg-slate-700"><i class="fa-solid fa-barcode" aria-hidden="true"></i></button>`;
     const sel = foodUI.sel, scanBtn = foodScanOn() ? `<button type="button" onclick="document.getElementById('food-photo').click()" aria-label="Foto del envase" class="shrink-0 w-10 rounded-xl bg-emerald-600 text-white cursor-pointer hover:bg-emerald-700"><i class="fa-solid fa-camera" aria-hidden="true"></i></button>` : '';
     const draft = foodUI.draft.map((d, i) => `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-900 text-[11px] font-semibold pl-2 pr-1 py-1 rounded-full max-w-full"><span class="truncate">${escapeHtml(d.label)} de ${escapeHtml(d.food)} · ${d.kcal} kcal${d.generic ? '*' : ''}</span><button type="button" aria-label="Quitar" onclick="removeFoodDraft(${i})" class="w-5 h-5 rounded-full text-emerald-800 cursor-pointer"><i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i></button></span>`).join('');
     el.innerHTML = `<p class="text-[11px] font-semibold text-slate-500">Calcula con alimentos <span class="font-normal">(buscar o foto del envase)</span></p>
-        <div class="flex gap-2"><input type="search" id="food-search" value="${escapeHtml(foodUI.q)}" oninput="onFoodSearch(this.value)" placeholder="Ej: queso en lonchas, yogur…" autocomplete="off" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">${scanBtn}</div>
+        <div class="flex gap-2"><input type="search" id="food-search" value="${escapeHtml(foodUI.q)}" oninput="onFoodSearch(this.value)" placeholder="Ej: queso en lonchas, yogur…" autocomplete="off" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">${barBtn}${scanBtn}</div>
         <input type="file" id="food-photo" accept="image/*" capture="environment" class="hidden" onchange="onFoodPhoto(this)">
         ${foodUI.busy ? '<p role="status" class="text-[11px] text-emerald-700"><i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>Leyendo el envase…</p>' : ''}
         ${foodUI.msg ? `<p role="alert" class="text-[11px] text-amber-700 bg-amber-50 rounded-lg p-2">${escapeHtml(foodUI.msg)}</p>` : ''}
         <div id="food-results" class="space-y-1"></div>
         ${sel ? `<div class="bg-slate-50 rounded-xl p-2.5 space-y-2"><div class="flex items-center gap-2"><p class="flex-1 min-w-0 text-xs font-bold text-slate-800 truncate">${escapeHtml(sel.name)}${sel.brand ? ' · ' + escapeHtml(sel.brand) : ''}</p>${foodBadge(sel)}</div>
-            <label class="block"><span class="text-[11px] text-slate-500">¿Cuánto has comido?${sel.ug ? ` (1 ${escapeHtml(sel.un)} ≈ ${Math.round(sel.ug)} g)` : ''}</span><input type="text" id="food-qty" inputmode="text" value="${escapeHtml(foodUI.qty)}" oninput="onFoodQty(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodToMeal()}" placeholder="${sel.ug ? '2 ' + escapeHtml(sel.un) + 's  ·  o  ·  100 g' : '150 g'}" class="w-full mt-1 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"></label>
+            <label class="block"><span class="text-[11px] text-slate-500">¿Cuánto has comido?${sel.ug ? ` (1 ${escapeHtml(sel.un)} ≈ ${Math.round(sel.ug)} g)` : ''}</span><input type="text" id="food-qty" inputmode="text" value="${escapeHtml(foodUI.qty)}" oninput="onFoodQty(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodToMeal()}" placeholder="${sel.ug ? '2 ' + escapeHtml(unitPlural(sel.un)) + '  ·  o  ·  100 g' : '150 g'}" class="w-full mt-1 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"></label>
             <p id="food-preview" class="text-[11px] text-slate-700">${foodPreviewHtml()}</p>
             ${sel.src === 'generic' ? '<p class="text-[10px] text-slate-500">Valores genéricos aproximados. Con la foto del envase sería exacto.</p>' : '<button type="button" onclick="reportFood()" class="text-[10px] text-slate-400 underline cursor-pointer">Estos datos están mal</button>'}
             <div class="flex gap-2"><button type="button" onclick="foodUI.sel=null;renderFoodPanel()" class="px-3 bg-slate-200 text-slate-700 font-bold py-2 rounded-lg text-xs cursor-pointer">Atrás</button><button type="button" id="food-add-btn" onclick="addFoodToMeal()" ${parseQty(foodUI.qty, sel) ? '' : 'disabled'} class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs cursor-pointer disabled:opacity-40">Añadir a la comida</button></div></div>` : ''}
@@ -134,13 +136,13 @@ function openFoodEditor() {
 function foodEditorHtml() {
     const e = foodUI.edit, f = e.f, fld = (k, label, unit, wide) => `<label class="${wide ? 'col-span-2' : ''} block"><span class="text-[10px] text-slate-500">${label}</span><div class="flex items-center gap-1"><input type="${unit === 'text' ? 'text' : 'number'}" ${unit === 'text' ? '' : 'inputmode="decimal" step="0.1" min="0"'} data-fe="${k}" value="${escapeHtml(f[k] ?? '')}" class="w-full min-w-0 px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs">${unit === 'text' ? '' : `<span class="text-[10px] text-slate-500">${unit}</span>`}</div></label>`;
     return `<div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3 space-y-2">
-        <p class="text-xs font-bold text-emerald-900">${e.fromPhoto ? 'Esto es lo que he leído: revísalo' : 'Datos del alimento'}</p>
+        <p class="text-xs font-bold text-emerald-900">${e.from === 'off' ? 'Encontrado en Open Food Facts: revísalo' : e.fromPhoto ? 'Esto es lo que he leído: revísalo' : 'Datos del alimento'}</p>
         ${e.check === 'revisar' ? '<p class="text-[11px] text-amber-700 bg-amber-50 rounded-lg p-2">Los números no cuadran del todo entre sí: compruébalos con el envase.</p>' : ''}
         ${e.err ? `<p role="alert" class="text-[11px] text-red-600">${escapeHtml(e.err)}</p>` : ''}
         <div class="grid grid-cols-2 gap-2">${fld('name', 'Nombre', 'text', true)}${fld('brand', 'Marca (opcional)', 'text', true)}
             ${fld('k', 'Calorías por 100 g', 'kcal')}${fld('p', 'Proteínas por 100 g', 'g')}${fld('c', 'Hidratos por 100 g', 'g')}${fld('f', 'Grasas por 100 g', 'g')}
             ${fld('un', 'Una unidad es… (loncha, yogur)', 'text')}${fld('ug', 'Peso de 1 unidad', 'g')}</div>
-        <p class="text-[10px] text-slate-500">${foodOnline() ? 'Se guardará en el catálogo compartido para que nadie tenga que repetir la foto. La foto no se guarda.' : 'Se guardará solo en este dispositivo (inicia sesión para compartirlo).'}</p>
+        ${e.from === 'off' ? '<p class="text-[10px] text-slate-500">Datos de <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" class="underline">Open Food Facts</a> (base abierta, licencia ODbL).</p>' : ''}<p class="text-[10px] text-slate-500">${foodOnline() ? 'Se guardará en el catálogo compartido para que nadie tenga que repetir la foto. La foto no se guarda.' : 'Se guardará solo en este dispositivo (inicia sesión para compartirlo).'}</p>
         <div class="flex gap-2"><button type="button" onclick="foodUI.edit=null;renderFoodPanel()" class="px-3 bg-slate-200 text-slate-700 font-bold py-2 rounded-lg text-xs cursor-pointer">Cancelar</button><button type="button" onclick="saveFoodEditor()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs cursor-pointer">Guardar y usar</button></div></div>`;
 }
 async function saveFoodEditor() {

@@ -118,3 +118,14 @@ Antes cada uno de esos datos viajaba a la nube como un JSON entero que crecía c
 2. Nada más. La primera vez que cada dispositivo sincroniza, la app convierte sola lo que ya tenías (sin perder nada) y borra de la nube el JSON antiguo **solo después** de haber subido todas las filas.
 3. Si todavía no has ejecutado el SQL, la app sigue funcionando como antes con el JSON.
 4. Un dispositivo con la versión antigua de la web (sin recargar) no verá los cambios nuevos de esos datos hasta que se actualice: basta recargar la página.
+
+## App instalable (PWA) en iPhone
+
+Ya incluye `manifest.webmanifest`, iconos (`icons/`) y `sw.js` (funciona sin conexión). `npm run build` genera `dist/sw.js` con la lista de archivos y una versión nueva cada vez que cambia algo: los móviles se actualizan solos y avisan con «Hay una versión nueva · Actualizar».
+
+Para instalarla en el iPhone: abre la web en **Safari** → botón **Compartir** → **Añadir a pantalla de inicio**. La propia app (portada y Perfil → «Instalar la app») lo explica.
+
+Notas:
+- La app instalada guarda sus datos **aparte** de Safari. Si ya tenías datos, inicia sesión antes en Safari para que se suban a tu cuenta; al entrar en la app instalada se cargan solos.
+- Prueba el **inicio de sesión con Google** dentro de la app instalada. Si en tu iPhone no vuelve a la app, entra con correo y contraseña (la sesión queda guardada).
+- Para cambiar el icono, edita `icons/icon.svg` y vuelve a exportar los PNG (192, 512, 180 y el «maskable»).
