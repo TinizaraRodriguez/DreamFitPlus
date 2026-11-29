@@ -55,7 +55,7 @@ const CLASS_TIPS = {
 
 const kindOf = a => /Pesas|Fuerza/.test(a) ? 'strength' : /Running|Correr|CACOS/.test(a) ? 'run' : /Descanso Total/.test(a) ? 'rest' : /Descanso Activo|Estiramientos/.test(a) ? 'stretch' : 'class';
 const card = inner => `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">${inner}</div>`;
-const doneBanner = txt => `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold p-3 rounded-xl">✅ ${txt}</div>`;
+const doneBanner = txt => `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold p-3 rounded-xl">✅ ${txt}</div>` + (typeof shareButton === 'function' ? `<div class="mt-2">${shareButton('workout')}</div>` : '');
 
 function getSessions() { return safeParse('dreamfit_sessions', []); }
 function addSession(s) {
