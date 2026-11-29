@@ -91,11 +91,23 @@ function renderBadges() {
         return `<div class="rounded-xl p-2.5 border ${on ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200'}" ${on ? '' : 'aria-label="Bloqueado: ' + escapeHtml(b.n) + '"'}><p class="text-2xl leading-none ${on ? '' : 'grayscale opacity-40'}" aria-hidden="true">${b.e}</p><p class="text-[11px] font-bold text-slate-800 mt-1 leading-tight">${escapeHtml(b.n)}</p><p class="text-[10px] text-slate-500 leading-tight">${escapeHtml(b.d)}</p>
             ${on ? `<p class="text-[10px] font-semibold text-amber-700 mt-1">✓ Conseguido</p>` : `<div role="progressbar" aria-label="${escapeHtml(b.n)}" aria-valuemin="0" aria-valuemax="${b.t}" aria-valuenow="${v}" class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5"><div class="h-1.5 bg-emerald-500 rounded-full" style="width:${pct}%"></div></div><p class="text-[10px] text-slate-500 mt-0.5">${String(v).replace('.', ',')} / ${b.t}${b.u ? ' ' + b.u : ''}</p>`}</div>`;
     };
+    window._allBadgesHtml = () => `${BADGE_GROUPS.map(([title, ks]) => { const list = BADGES.filter(b => ks.includes(b.k)); return `<div><p class="text-[11px] font-semibold text-slate-500 mb-1.5">${title} · ${list.filter(b => got[b.id]).length}/${list.length}</p><div class="grid grid-cols-3 gap-2">${list.map(b => card(b, !!got[b.id])).join('')}</div></div>`; }).join('')}`;
     const next = locked.slice(0, 3);
     el.innerHTML = `<div class="flex justify-between items-center gap-2"><h2 class="font-bold text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-medal text-amber-500" aria-hidden="true"></i> Rachas y logros</h2><span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-full whitespace-nowrap">${unlocked.length}/${BADGES.length}</span></div>
         ${typeof shareButton === 'function' ? shareButton('streak') : ''}
         <div class="grid grid-cols-3 gap-2">${tile('🔥 ' + calcStreak(), 'racha actual')}${tile(st.best, 'mejor racha')}${tile(st.weeks, 'semanas cumplidas')}</div>
         ${next.length ? `<div><p class="text-xs font-bold text-slate-700 mb-1.5">Tus próximos logros</p><div class="grid grid-cols-3 gap-2">${next.map(b => card(b, false)).join('')}</div></div>` : '<p class="text-xs text-emerald-700 font-semibold">¡Los tienes todos! 🎉</p>'}
-        <div class="space-y-3"><p class="text-xs font-bold text-slate-700">Todos los logros que puedes conseguir</p>${BADGE_GROUPS.map(([title, ks]) => { const list = BADGES.filter(b => ks.includes(b.k)); return `<div><p class="text-[11px] font-semibold text-slate-500 mb-1.5">${title} · ${list.filter(b => got[b.id]).length}/${list.length}</p><div class="grid grid-cols-3 gap-2">${list.map(b => card(b, !!got[b.id])).join('')}</div></div>`; }).join('')}</div>
+        <button type="button" onclick="openAllBadges()" class="w-full flex items-center justify-between gap-2 bg-amber-50 text-amber-800 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer hover:bg-amber-100"><span><i class="fa-solid fa-list-check mr-1.5" aria-hidden="true"></i>Ver todos los logros (${unlocked.length}/${BADGES.length})</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         <p class="text-[10px] text-slate-400">La racha no se rompe en tus días de descanso. Los logros se calculan con lo que ya registras en la app.</p>`;
 }
+
+function openAllBadges() {
+    closeAllBadges();
+    const ov = document.createElement('div'); ov.id = 'badges-modal'; ov.className = 'fixed inset-0 z-[90] bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Todos los logros');
+    ov.innerHTML = `<div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col"><div class="flex justify-between items-center p-4 border-b border-slate-100"><h3 class="font-bold text-slate-900">Todos los logros</h3><button type="button" onclick="closeAllBadges()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="overflow-y-auto p-4 space-y-3">${window._allBadgesHtml ? window._allBadgesHtml() : ''}</div></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov) closeAllBadges(); });
+    document.body.appendChild(ov); document.addEventListener('keydown', badgesEsc);
+}
+function badgesEsc(e) { if (e.key === 'Escape') closeAllBadges(); }
+function closeAllBadges() { const o = document.getElementById('badges-modal'); if (o) o.remove(); document.removeEventListener('keydown', badgesEsc); }
