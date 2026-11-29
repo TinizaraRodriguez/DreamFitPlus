@@ -99,10 +99,30 @@ function foodsApplyDraft() {
 
 // ---- panel ----
 function foodBadge(f) { return f.src === 'generic' ? '<span class="text-[9px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-full">Genérico</span>' : '<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">Del envase</span>'; }
+function foodRowHtml(f, i, fn = 'pickFood') {
+    return `<button type="button" onclick="${fn}(${i})" class="w-full flex items-center gap-2 text-left p-2 rounded-lg bg-slate-50 hover:bg-emerald-50 cursor-pointer"><span class="flex-1 min-w-0"><span class="block text-xs font-semibold text-slate-800 truncate">${escapeHtml(f.name)}${f.brand ? ' · ' + escapeHtml(f.brand) : ''}</span><span class="block text-[10px] text-slate-500">${Math.round(f.k)} kcal · P ${trim1(f.p)} · C ${trim1(f.c)} · G ${trim1(f.f)} /100 g</span></span></button>`;
+}
+function openFoodHistory() {
+    closeFoodHistory(); const mine = getMyFoods();
+    const ov = document.createElement('div'); ov.id = 'food-history'; ov.className = 'fixed inset-0 z-[97] bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Historial de alimentos');
+    ov.innerHTML = `<div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col"><div class="flex justify-between items-center p-4 border-b border-slate-100"><h3 class="font-bold text-slate-900">Historial de alimentos</h3><button type="button" onclick="closeFoodHistory()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="overflow-y-auto p-4 space-y-1.5">${mine.length ? mine.map((f, i) => `<div class="flex items-stretch gap-1.5"><div class="flex-1 min-w-0">${foodRowHtml(f, i, 'pickFromHistory')}</div><button type="button" onclick="removeMyFood(${i})" aria-label="Quitar ${escapeHtml(f.name)} del historial" class="shrink-0 w-9 rounded-lg bg-slate-50 text-slate-400 hover:text-red-600 cursor-pointer"><i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i></button></div>`).join('') : '<p class="text-xs text-slate-500">Aún no hay alimentos. Escanea un código o haz una foto del envase y aparecerán aquí.</p>'}<p class="text-[10px] text-slate-400 pt-2">Toca un alimento para usarlo. Quitarlo solo lo borra de este historial en tu dispositivo.</p></div></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov) closeFoodHistory(); }); document.body.appendChild(ov);
+}
+function closeFoodHistory() { const o = document.getElementById('food-history'); if (o) o.remove(); }
+function pickFromHistory(i) { foodUI.results = getMyFoods(); closeFoodHistory(); pickFood(i); }
+function removeMyFood(i) { const l = getMyFoods(); l.splice(i, 1); DB.setItem(FOOD_CACHE_KEY, JSON.stringify(l)); openFoodHistory(); renderFoodResults(); }
 function renderFoodResults() {
     const box = document.getElementById('food-results'); if (!box) return;
     const q = foodUI.q.trim();
-    if (foodUI.sel || q.length < 2) { box.innerHTML = ''; return; }
+    if (foodUI.sel) { box.innerHTML = ''; return; }
+    if (q.length < 2) { // sin buscar: tus últimos alimentos escaneados o guardados
+        const mine = getMyFoods(); if (!mine.length) { box.innerHTML = ''; return; }
+        foodUI.results = mine;
+        box.innerHTML = '<p class="text-[11px] font-semibold text-slate-500 px-1 pt-1">Tus últimos alimentos</p>' + mine.slice(0, 4).map((f, i) => foodRowHtml(f, i)).join('')
+            + (mine.length > 4 ? `<button type="button" onclick="openFoodHistory()" class="w-full text-left text-[11px] font-bold text-emerald-700 p-2 cursor-pointer"><i class="fa-solid fa-clock-rotate-left mr-1" aria-hidden="true"></i>Ver historial completo (${mine.length})</button>` : '');
+        return;
+    }
     box.innerHTML = foodUI.results.slice(0, 7).map((f, i) => `<button type="button" onclick="pickFood(${i})" class="w-full flex items-center gap-2 text-left p-2 rounded-lg bg-slate-50 hover:bg-emerald-50 cursor-pointer"><span class="flex-1 min-w-0"><span class="block text-xs font-semibold text-slate-800 truncate">${escapeHtml(f.name)}${f.brand ? ' · ' + escapeHtml(f.brand) : ''}</span><span class="block text-[10px] text-slate-500">${Math.round(f.k)} kcal · ${fmt1(f.p)} g prot. por 100 g${f.ug ? ` · 1 ${escapeHtml(f.un)} ≈ ${Math.round(f.ug)} g` : ''}</span></span>${foodBadge(f)}</button>`).join('')
         + (foodUI.results.length ? '' : '<p class="text-[11px] text-slate-500 px-1">No lo encuentro todavía.</p>')
         + `<div class="flex flex-wrap gap-x-4">${foodScanOn() ? `<button type="button" onclick="document.getElementById('food-photo').click()" class="text-left text-[11px] font-semibold text-emerald-700 p-2 cursor-pointer">📷 Foto del envase</button>` : ''}<button type="button" onclick="openFoodEditor()" class="text-left text-[11px] font-semibold text-emerald-700 p-2 cursor-pointer">＋ Añadir a mano</button></div>`;
