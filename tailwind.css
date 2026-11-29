@@ -501,6 +501,9 @@
   .h-px {
     height: 1px;
   }
+  .max-h-52 {
+    max-height: calc(var(--spacing) * 52);
+  }
   .max-h-\[85vh\] {
     max-height: 85vh;
   }
@@ -1178,6 +1181,9 @@
   }
   .pt-3 {
     padding-top: calc(var(--spacing) * 3);
+  }
+  .pr-0\.5 {
+    padding-right: calc(var(--spacing) * 0.5);
   }
   .pr-1 {
     padding-right: var(--spacing);
