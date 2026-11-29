@@ -7,6 +7,8 @@ Views.addTab({
     html: `
 <div id="progress-summary" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100"></div>
 
+<div id="badges-card" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3"></div>
+
 <div id="week-summary" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3"></div>
 
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">

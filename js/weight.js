@@ -26,6 +26,7 @@ function syncProfileWeight() { // el peso del perfil (y con él las calorías, m
 function afterWeightChange() {
     syncProfileWeight();
     renderWeight(); renderGoalCard(); renderNutriCard(); renderMenuCard(); renderWaterCard(); renderTodayLive();
+    if (typeof checkBadges === 'function') setTimeout(checkBadges, 0);
 }
 // Tendencia en kg por semana (regresión lineal de los últimos `days` días); null si hay pocos datos
 function weightTrend(days = 28) {

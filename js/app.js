@@ -61,6 +61,7 @@ function saveState() {
     const tot = nutTotals();
     setDayStat(getTodayKey(), { water: waterLevel, meals: mealsCount(), kcal: tot.kcal, protein: tot.protein, nutMeals: tot.logged });
     renderTodayLive();
+    if (typeof checkBadges === 'function') setTimeout(checkBadges, 0);
 }
 
 function loadState() {
